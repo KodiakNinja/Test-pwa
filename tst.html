@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu PWA Funcional</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin-top: 50px;
+    background-color: #f0f0f0;
+  }
+  button {
+    padding: 10px 20px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+</style>
+
+<!-- Manifesto embutido -->
+<link rel="manifest" href="data:application/manifest+json,{
+  &quot;name&quot;:&quot;Meu PWA&quot;,
+  &quot;short_name&quot;:&quot;PWA&quot;,
+  &quot;start_url&quot;:&quot;.&quot;,
+  &quot;display&quot;:&quot;standalone&quot;,
+  &quot;background_color&quot;:&quot;#f0f0f0&quot;,
+  &quot;theme_color&quot;:&quot;#4CAF50&quot;,
+  &quot;icons&quot;:[{
+    &quot;src&quot;:&quot;https://via.placeholder.com/192&quot;,
+    &quot;sizes&quot;:&quot;192x192&quot;,
+    &quot;type&quot;:&quot;image/png&quot;
+  }]
+}">
+</head>
+<body>
+<h1>Meu PWA Funcional 🚀</h1>
+<button id="notifyBtn">Mostrar Notificação</button>
+
+<script>
+// ===== Service Worker embutido =====
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([`
+    const cacheName = 'pwa-cache-v1';
+    const assets = ['./'];
+
+    self.addEventListener('install', event => {
+      event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)));
+    });
+
+    self.addEventListener('activate', event => {
+      console.log('Service Worker ativado!');
+    });
+
+    self.addEventListener('fetch', event => {
+      event.respondWith(
+        caches.match(event.request).then(res => res || fetch(event.request))
+      );
+    });
+  `], {type: 'application/javascript'}))).then(() => {
+    console.log('Service Worker registrado!');
+  }).catch(err => console.log('Erro SW:', err));
+}
+
+// ===== Notificação =====
+const notifyBtn = document.getElementById('notifyBtn');
+notifyBtn.addEventListener('click', () => {
+  if (Notification.permission === 'granted') {
+    new Notification('Olá! 🚀', {
+      body: 'Isso é uma notificação do seu PWA!',
+      icon: 'https://via.placeholder.com/192'
+    });
+  } else if (Notification.permission !== 'denied') {
+    Notification.requestPermission().then(permission => {
+      if (permission === 'granted') {
+        new Notification('Olá! 🚀', {
+          body: 'Isso é uma notificação do seu PWA!',
+          icon: 'https://via.placeholder.com/192'
+        });
+      }
+    });
+  }
+});
+</script>
+</body>
+</html>
